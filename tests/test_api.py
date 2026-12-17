@@ -52,7 +52,11 @@ class TestApi(unittest.TestCase):
 
     def test_domain_filter(self):
         body = self.client.get("/v1/questions", params={"domain": "math"}).json()
-        self.assertEqual(body["count"], 5)
+        expected = len(
+            [line for line in (ROOT / "data/questions/math.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+        )
+        self.assertEqual(body["count"], expected)
+        self.assertEqual(expected, 75)
         self.assertTrue(all(q["domain"] == "math" for q in body["questions"]))
 
     def test_unknown_question_is_404(self):

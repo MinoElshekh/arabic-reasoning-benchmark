@@ -86,7 +86,7 @@
       "type": "string",
       "enum": ["llm_draft", "human_written", "adapted"],
       "default": "llm_draft",
-      "description": "Provenance of the draft. Every item is human-reviewed before release; this field records how it started."
+      "description": "Provenance of the draft: llm_draft means ai-assisted. An item is released only after a named human reviewer approves it; this field records how the draft started."
     },
     "review": {
       "type": "object",

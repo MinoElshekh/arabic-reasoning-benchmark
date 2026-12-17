@@ -40,7 +40,7 @@ SCHEMA_PATH = ROOT / "data" / "schema" / "question.schema.json"
 # chain, the key steps and the traps the item is designed to catch.
 GOLD_FIELDS = ("answer_index", "reference_chain_ar", "key_steps_ar", "common_traps_ar")
 MAX_PREDICTIONS = 500
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
 def load_questions() -> tuple[list[dict], dict[str, str]]:

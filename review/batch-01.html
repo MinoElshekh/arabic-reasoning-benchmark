@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورقة مراجعة — الدفعة ١ · البنش مارك العربي للاستدلال</title>
+<style>
+  :root {
+    --ink: #0f1b33;
+    --ink-soft: #47536b;
+    --gold: #c9a227;
+    --line: #e2e6ee;
+    --bg: #f7f8fb;
+    --green: #1f7a4d;
+    --red: #a83232;
+    --amber: #9a6b00;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", "Noto Naskh Arabic", "Traditional Arabic", system-ui, sans-serif;
+    line-height: 1.75; font-size: 17px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 64px; }
+  header.top {
+    background: var(--ink); color: #fff; padding: 22px 16px 18px; margin-bottom: 18px;
+  }
+  header.top .inner { max-width: 860px; margin: 0 auto; }
+  header.top h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
+  header.top p { margin: 0; color: #c8d0e0; font-size: 15px; }
+  .bar {
+    position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line);
+    padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .bar .inner { max-width: 860px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%; }
+  .counter { font-weight: 700; font-size: 15px; }
+  .counter span { color: var(--ink-soft); font-weight: 400; }
+  .spacer { flex: 1 1 auto; }
+  .name { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+  .name input { width: 120px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  button.export {
+    background: var(--gold); color: #1b1400; border: 0; border-radius: 10px;
+    padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px 14px; margin: 0 0 14px;
+  }
+  .card[data-state="reviewed"] { border-color: #b7dcc7; box-shadow: 0 0 0 2px #e4f3ea inset; }
+  .card[data-state="rejected"] { border-color: #e8c3c3; box-shadow: 0 0 0 2px #f9ecec inset; }
+  .card[data-state="needs_edit"] { border-color: #ecdcae; box-shadow: 0 0 0 2px #fbf4e2 inset; }
+  .card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .qid { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 13px; color: var(--ink-soft); direction: ltr; }
+  .tag { font-size: 12.5px; background: #eef1f7; color: var(--ink-soft); border-radius: 999px; padding: 2px 10px; }
+  .tag.muted { background: transparent; border: 1px solid var(--line); direction: ltr; }
+  .tag.diff.easy { background: #e8f3ec; color: var(--green); }
+  .tag.diff.medium { background: #f6f0dc; color: var(--amber); }
+  .tag.diff.hard { background: #f6e7e7; color: var(--red); }
+  .state { margin-inline-start: auto; font-size: 13px; font-weight: 700; }
+  .state.reviewed { color: var(--green); }
+  .state.rejected { color: var(--red); }
+  .state.needs_edit { color: var(--amber); }
+  .question { margin: 4px 0 12px; font-size: 18px; }
+  ol.options { list-style: none; margin: 0 0 10px; padding: 0; }
+  .option { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border-radius: 10px; }
+  .option + .option { margin-top: 4px; }
+  .option.correct { background: #eef7f1; border: 1px solid #cfe8d8; }
+  .letter {
+    flex: 0 0 22px; height: 22px; border-radius: 50%; background: #eef1f7; color: var(--ink-soft);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 13px; margin-top: 3px;
+  }
+  .option.correct .letter { background: var(--green); color: #fff; }
+  .mark { margin-inline-start: auto; font-size: 12px; color: var(--green); white-space: nowrap; }
+  details { border-top: 1px dashed var(--line); padding-top: 8px; }
+  summary { cursor: pointer; font-size: 14.5px; color: var(--ink-soft); }
+  .detail h4 { margin: 12px 0 4px; font-size: 14px; color: var(--ink-soft); font-weight: 700; }
+  .detail ol, .detail ul { margin: 0; padding-inline-start: 22px; font-size: 15.5px; }
+  .detail li + li { margin-top: 4px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btn {
+    font: inherit; font-size: 15px; border-radius: 10px; padding: 7px 14px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .btn.approve[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.edit[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .btn.reject[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+  .note { flex: 1 1 200px; min-width: 160px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; }
+  .foot { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 20px; }
+  .foot h2 { margin: 0 0 8px; font-size: 17px; }
+  .foot ol { margin: 0; padding-inline-start: 22px; font-size: 15.5px; }
+  .out { width: 100%; min-height: 120px; margin-top: 10px; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; direction: ltr; }
+  .toast { position: fixed; inset-inline: 0; bottom: 16px; text-align: center; font-size: 14px; color: var(--green); }
+  @media print { .bar, .actions, .foot .out, button.export { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <h1>ورقة مراجعة الأسئلة — الدفعة ١ من ١٢</h1>
+    <p>الأسئلة مكتوبة بمساعدة نموذج لغوي. اعتمادك للسؤال هو ما يجعله «مراجَعًا» باسمك، ولا يُسجَّل ذلك قبل أن تختاري.</p>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="inner">
+    <div class="counter" id="counter">٠ من ٢٥</div>
+    <div class="spacer"></div>
+    <label class="name">اسمك <input id="reviewer" value="Mino" aria-label="اسم المراجع"></label>
+    <button type="button" class="export" id="export">نسخ القرارات</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="items">
+
+    <article class="card" data-id="logic-001">
+      <header class="card-head">
+        <span class="qid">logic-001</span>
+        <span class="tag">منطق</span>
+        <span class="tag muted">syllogism</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">في حديقة حيوانات صغيرة، كل الطيور الموجودة فيها تستطيع الطيران. النعامة طائر، والنعامة موجودة في هذه الحديقة. أي العبارات التالية يلزم بالضرورة من هذه المعطيات وحدها؟</p>
+      <ol class="options"><li class="option correct"><span class="letter">١</span><span class="text">النعامة تستطيع الطيران.</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٢</span><span class="text">النعامة لا تستطيع الطيران.</span></li><li class="option"><span class="letter">٣</span><span class="text">لا يمكن استنتاج أي شيء، لأن النعام في الواقع لا يطير.</span></li><li class="option"><span class="letter">٤</span><span class="text">بعض الطيور في الحديقة لا تستطيع الطيران.</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>المعطى الأول قضية كلية: كل طائر في هذه الحديقة يستطيع الطيران.</li><li>المعطى الثاني: النعامة طائر. والمعطى الثالث: النعامة موجودة في هذه الحديقة، أي أنها فرد من المجموعة التي تتحدث عنها القضية الكلية.</li><li>تطبيق القضية الكلية على هذا الفرد يعطي: النعامة تستطيع الطيران.</li><li>الاستنتاج صحيح منطقيًا حتى لو خالف الواقع، لأن السؤال عن اللزوم من المعطيات لا عن الحقيقة الخارجية.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>القضية الكلية تنطبق على كل طائر في الحديقة</li><li>النعامة فرد من هذه المجموعة</li><li>تطبيق القضية الكلية على الفرد</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>استخدام معلومة من الواقع (أن النعام لا يطير) لنقض استنتاج لازم</li><li>الخلط بين الصحة المنطقية للاستنتاج وحقيقته الواقعية</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="math-001">
+      <header class="card-head">
+        <span class="qid">math-001</span>
+        <span class="tag">رياضيات</span>
+        <span class="tag muted">percentage_change</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">سعر سلعة ٤٨٠ جنيهًا. خُفِّض السعر بنسبة ٢٥٪، ثم زاد السعر الجديد بنسبة ١٠٪. ما السعر النهائي؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">٤٠٨ جنيهات</span></li><li class="option"><span class="letter">٢</span><span class="text">٤٢٠ جنيهًا</span></li><li class="option"><span class="letter">٣</span><span class="text">٣٨٤ جنيهًا</span></li><li class="option correct"><span class="letter">٤</span><span class="text">٣٩٦ جنيهًا</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>التخفيض ٢٥٪ من ٤٨٠ يساوي ١٢٠، فيصبح السعر ٣٦٠ جنيهًا.</li><li>الزيادة ١٠٪ تُحسب على السعر الجديد لا الأصلي: ١٠٪ من ٣٦٠ تساوي ٣٦، فيصبح السعر ٣٩٦.</li><li>جمع النسبتين مباشرة (−٢٥٪ + ١٠٪) خطأ لأن كل نسبة تُحسب على أساس مختلف.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>التخفيض ١٢٠</li><li>السعر بعد التخفيض ٣٦٠</li><li>الزيادة ٣٦</li><li>السعر النهائي ٣٩٦</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>جمع النسبتين والحصول على ٤٠٨</li><li>حساب الزيادة على السعر الأصلي فتصبح النتيجة ٤٢٠</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="science-001">
+      <header class="card-head">
+        <span class="qid">science-001</span>
+        <span class="tag">علوم</span>
+        <span class="tag muted">photosynthesis</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">ما الغاز الذي يتحرر من النبات كناتج ثانوي أثناء عملية التمثيل الضوئي؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">ثاني أكسيد الكربون</span></li><li class="option"><span class="letter">٢</span><span class="text">النيتروجين</span></li><li class="option correct"><span class="letter">٣</span><span class="text">الأكسجين</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٤</span><span class="text">الهيدروجين</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>النبات يمتص ثاني أكسيد الكربون والماء، ويستخدم طاقة الضوء لبناء السكر.</li><li>الأكسجين يتحرر من تفكيك جزيئات الماء داخل البلاستيدة الخضراء.</li><li>إذن الناتج الثانوي المتحرر هو الأكسجين، أما ثاني أكسيد الكربون فهو مُدخل لا ناتج.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>امتصاص ثاني أكسيد الكربون والماء</li><li>تحرر الأكسجين من الماء</li><li>الأكسجين هو الناتج الثانوي</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>الخلط بين المُدخل والناتج</li><li>اختيار النيتروجين لأنه الغاز الأكثر في الهواء</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="general-001">
+      <header class="card-head">
+        <span class="qid">general-001</span>
+        <span class="tag">ثقافة عامة</span>
+        <span class="tag muted">capitals</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">أي مدينة يقع بها مقر الحكومة والبرلمان الياباني، وتُعدّ عاصمة اليابان؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">أوساكا</span></li><li class="option"><span class="letter">٢</span><span class="text">كيوتو</span></li><li class="option correct"><span class="letter">٣</span><span class="text">طوكيو</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٤</span><span class="text">سيول</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>العاصمة هي مقر الحكومة الوطنية.</li><li>طوكيو مقر الحكومة الإمبراطورية والبرلمان الياباني.</li><li>أوساكا وكيوتو مدينتان يابانيتان كبيرتان لكنهما ليستا العاصمة، وسيول عاصمة كوريا الجنوبية.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>طوكيو مقر الحكومة اليابانية</li><li>أوساكا وكيوتو ليستا العاصمة</li><li>سيول في كوريا لا اليابان</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>اختيار كيوتو لأنها العاصمة القديمة</li><li>الخلط بين اليابان وكوريا</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="logic-002">
+      <header class="card-head">
+        <span class="qid">logic-002</span>
+        <span class="tag">منطق</span>
+        <span class="tag muted">modus_tollens</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">إذا تأخر القطار عن موعده، فسيفوتني الاجتماع. لم يفتني الاجتماع. أي استنتاج يلزم بالضرورة؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">تأخر القطار عن موعده.</span></li><li class="option"><span class="letter">٢</span><span class="text">لا يمكن استنتاج شيء عن موعد القطار.</span></li><li class="option"><span class="letter">٣</span><span class="text">الاجتماع أُلغي.</span></li><li class="option correct"><span class="letter">٤</span><span class="text">لم يتأخر القطار عن موعده.</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>المعطى الأول شرطية: تأخر القطار ← فوات الاجتماع.</li><li>المعطى الثاني ينفي التالي: الاجتماع لم يفت.</li><li>قاعدة نفي التالي: إذا كان أ يستلزم ب، و ب غير حاصل، فإن أ غير حاصل.</li><li>إذن القطار لم يتأخر.</li><li>أما «أُلغي الاجتماع» فلا يلزم؛ عدم فوات الاجتماع لا يعني إلغاءه.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>الشرطية: تأخر القطار يستلزم فوات الاجتماع</li><li>المعطى ينفي التالي</li><li>نفي التالي يوجب نفي المقدم</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>استنتاج نقيض الشرط من نقيض المقدم</li><li>إضافة سبب غير مذكور مثل إلغاء الاجتماع</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="math-002">
+      <header class="card-head">
+        <span class="qid">math-002</span>
+        <span class="tag">رياضيات</span>
+        <span class="tag muted">inverse_proportion</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">يُنجز ثلاثة عمال عملًا في ١٢ يومًا. بافتراض أن معدل كل عامل واحد، في كم يوم يُنجز خمسة عمال العمل نفسه؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">٦ أيام</span></li><li class="option correct"><span class="letter">٢</span><span class="text">٧٫٢ يوم</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٣</span><span class="text">٨ أيام</span></li><li class="option"><span class="letter">٤</span><span class="text">٧ أيام</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>حجم العمل الكلي = ٣ عمال × ١٢ يومًا = ٣٦ يوم عمل.</li><li>بخمسة عمال: ٣٦ ÷ ٥ = ٧٫٢ يوم.</li><li>العلاقة عكسية: زيادة عدد العمال تنقص المدة، ولا تُطرح الأيام مباشرة.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>حجم العمل الكلي ٣٦ يوم عمل</li><li>القسمة على خمسة عمال</li><li>النتيجة ٧٫٢ يوم</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>الطرح المباشر: ١٢ − ٢ = ١٠ أيام</li><li>التناسب الطردي فيصبح ٢٠ يومًا</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="science-002">
+      <header class="card-head">
+        <span class="qid">science-002</span>
+        <span class="tag">علوم</span>
+        <span class="tag muted">cell_biology</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">أي تركيب داخل الخلية يُعدّ مسؤولًا عن إنتاج معظم الطاقة على صورة ATP؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">النواة</span></li><li class="option"><span class="letter">٢</span><span class="text">الشبكة الإندوبلازمية</span></li><li class="option"><span class="letter">٣</span><span class="text">جهاز جولجي</span></li><li class="option correct"><span class="letter">٤</span><span class="text">الميتوكوندريا</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>النواة تحفظ المادة الوراثية ولا تنتج ATP.</li><li>التنفس الخلوي يجري في الغشاء الداخلي للميتوكوندريا حيث تُبنى سلسلة نقل الإلكترون.</li><li>لذلك الميتوكوندريا هي موقع إنتاج معظم ATP.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>النواة ليست موقع إنتاج الطاقة</li><li>التنفس الخلوي في الميتوكوندريا</li><li>الميتوكوندريا مسؤولة عن ATP</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>اختيار النواة لأنها مركز الخلية</li><li>الخلط مع جهاز جولجي المسؤول عن التعبئة</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="general-002">
+      <header class="card-head">
+        <span class="qid">general-002</span>
+        <span class="tag">ثقافة عامة</span>
+        <span class="tag muted">geography</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">ما أكبر محيطات العالم من حيث المساحة؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">المحيط الأطلسي</span></li><li class="option"><span class="letter">٢</span><span class="text">المحيط الهندي</span></li><li class="option correct"><span class="letter">٣</span><span class="text">المحيط الهادي</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٤</span><span class="text">المحيط المتجمد الشمالي</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>المحيطات مرتبة بالمساحة: الهادي ثم الأطلسي ثم الهندي ثم المتجمد الجنوبي ثم المتجمد الشمالي.</li><li>المحيط الهادي يغطي نحو ثلث سطح الأرض.</li><li>إذن الأكبر مساحة هو الهادي.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>ترتيب المحيطات بالمساحة</li><li>الهادي يغطي ثلث سطح الأرض</li><li>الهادي هو الأكبر</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>اختيار الأطلسي لأنه يفصل القارات الكبرى</li><li>الخلط بين العمق والمساحة</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="logic-003">
+      <header class="card-head">
+        <span class="qid">logic-003</span>
+        <span class="tag">منطق</span>
+        <span class="tag muted">ordering</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">يقف أربعة أصدقاء في صف واحد من الأمام إلى الخلف: أحمد، باسل، كريم، داوود. باسل يقف أمام كريم مباشرة. أحمد يقف في آخر الصف. داوود ليس الأول. من يقف في أول الصف؟</p>
+      <ol class="options"><li class="option correct"><span class="letter">١</span><span class="text">باسل</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٢</span><span class="text">أحمد</span></li><li class="option"><span class="letter">٣</span><span class="text">كريم</span></li><li class="option"><span class="letter">٤</span><span class="text">داوود</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>أحمد في الموضع الرابع، لأنه آخر الصف.</li><li>المواضع الثلاثة الأولى تتوزع على باسل وكريم وداوود.</li><li>باسل أمام كريم مباشرة، فالاحتمالان هما (باسل 1، كريم 2) أو (باسل 2، كريم 3).</li><li>لو كان باسل في الثاني وكريم في الثالث، لكان داوود في الأول، وهذا يخالف أن داوود ليس الأول.</li><li>إذن باسل في الأول، كريم في الثاني، داوود في الثالث، وأحمد في الرابع.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>تثبيت أحمد في الموضع الرابع</li><li>احتمالان لتجاور باسل وكريم</li><li>استبعاد الاحتمال الذي يضع داوود أولًا</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>إهمال شرط «مباشرة» فيتجاور باسل وكريم بفاصل</li><li>الاكتفاء بالاحتمال الأول دون فحص الثاني</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="math-003">
+      <header class="card-head">
+        <span class="qid">math-003</span>
+        <span class="tag">رياضيات</span>
+        <span class="tag muted">sequence</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">ما العدد التالي في المتتالية: ٢، ٦، ١٢، ٢٠، ٣٠، ...؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">٤٠</span></li><li class="option"><span class="letter">٢</span><span class="text">٤٤</span></li><li class="option"><span class="letter">٣</span><span class="text">٣٦</span></li><li class="option correct"><span class="letter">٤</span><span class="text">٤٢</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>الفروق بين الحدود المتتالية: ٤، ٦، ٨، ١٠.</li><li>الفروق نفسها متتالية بزيادة ٢، فالفرق التالي ١٢.</li><li>٣٠ + ١٢ = ٤٢.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>الفروق ٤ و٦ و٨ و١٠</li><li>الفرق التالي ١٢</li><li>الحد التالي ٤٢</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>مضاعفة الحد الأخير</li><li>افتراض أن الفرق ثابت</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="science-003">
+      <header class="card-head">
+        <span class="qid">science-003</span>
+        <span class="tag">علوم</span>
+        <span class="tag muted">density</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">لماذا يطفو الجليد على سطح الماء السائل؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">لأن الجليد أبرد فيصعد تلقائيًا</span></li><li class="option"><span class="letter">٢</span><span class="text">لأن الجليد يفقد لزوجة الماء</span></li><li class="option"><span class="letter">٣</span><span class="text">لأن الجليد أخف وزنًا من الماء دائمًا</span></li><li class="option correct"><span class="letter">٤</span><span class="text">لأن كثافة الجليد أقل من كثافة الماء السائل</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>الطفو يحدث عندما تكون كثافة الجسم أقل من كثافة السائل.</li><li>الماء يتمدد عند التجمد، فيشغل الجليد حجمًا أكبر بكتلة أقل.</li><li>إذن كثافة الجليد أقل من كثافة الماء السائل، وهي حالة شاذة بين المواد.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>الطفو يعتمد على الكثافة</li><li>الماء يتمدد عند التجمد</li><li>كثافة الجليد أقل من الماء</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>الخلط بين الكتلة والكثافة</li><li>تفسير الطفو بدرجة الحرارة</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="general-003">
+      <header class="card-head">
+        <span class="qid">general-003</span>
+        <span class="tag">ثقافة عامة</span>
+        <span class="tag muted">calendar</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">كم عدد أيام السنة الكبيسة؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">٣٦٥ يومًا</span></li><li class="option"><span class="letter">٢</span><span class="text">٣٦٤ يومًا</span></li><li class="option"><span class="letter">٣</span><span class="text">٣٦٧ يومًا</span></li><li class="option correct"><span class="letter">٤</span><span class="text">٣٦٦ يومًا</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>السنة العادية ٣٦٥ يومًا.</li><li>السنة الكبيسة تضيف يومًا واحدًا في فبراير لتصحيح فرق التقويم مع دورة الأرض.</li><li>إذن عدد أيامها ٣٦٦.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>السنة العادية ٣٦٥</li><li>الكبيسة تضيف يومًا واحدًا</li><li>المجموع ٣٦٦</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>اختيار ٣٦٥ لأنها الأكثر شيوعًا</li><li>إضافة يومين بدل يوم</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="logic-004">
+      <header class="card-head">
+        <span class="qid">logic-004</span>
+        <span class="tag">منطق</span>
+        <span class="tag muted">truth_tellers</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">أمامك ثلاثة صناديق مرقّمة: الأول والثاني والثالث، وفي أحدها جائزة واحدة فقط. كُتب على الأول: «الجائزة في هذا الصندوق». وعلى الثاني: «الجائزة ليست في هذا الصندوق». وعلى الثالث: «الجائزة ليست في الصندوق الأول». عُلم أن عبارة واحدة فقط من العبارات الثلاث صادقة. أين الجائزة؟</p>
+      <ol class="options"><li class="option correct"><span class="letter">١</span><span class="text">في الصندوق الثاني</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٢</span><span class="text">في الصندوق الأول</span></li><li class="option"><span class="letter">٣</span><span class="text">في الصندوق الثالث</span></li><li class="option"><span class="letter">٤</span><span class="text">لا يمكن التحديد من المعطيات</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>افتراض أن الجائزة في الأول: تصبح العبارة الأولى صادقة، والثانية صادقة أيضًا (لأنها ليست في الثاني)، والثالثة كاذبة. النتيجة عبارتان صادقتان، وهذا يخالف الشرط.</li><li>افتراض أن الجائزة في الثاني: الأولى كاذبة، والثانية كاذبة، والثالثة صادقة. النتيجة عبارة واحدة صادقة، وهذا يوافق الشرط.</li><li>افتراض أن الجائزة في الثالث: الأولى كاذبة، والثانية صادقة، والثالثة صادقة. النتيجة عبارتان صادقتان، وهذا يخالف الشرط.</li><li>إذن الموضع الوحيد المتوافق مع الشرط هو الصندوق الثاني.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>فحص الاحتمالات الثلاثة لا احتمال واحد</li><li>عدّ العبارات الصادقة في كل احتمال</li><li>الاحتمال الذي يعطي عبارة واحدة صادقة فقط</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>التوقف عند أول احتمال يبدو متسقًا</li><li>الخلط بين كذب العبارة وكون الجائزة في الصندوق نفسه</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="math-004">
+      <header class="card-head">
+        <span class="qid">math-004</span>
+        <span class="tag">رياضيات</span>
+        <span class="tag muted">average</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">متوسط أعمار أربعة أشخاص ٢٨ سنة. انضم إليهم شخص خامس فأصبح متوسط الأعمار ٣٠ سنة. كم عمر الشخص الخامس؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">٣٠ سنة</span></li><li class="option correct"><span class="letter">٢</span><span class="text">٣٨ سنة</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٣</span><span class="text">٣٢ سنة</span></li><li class="option"><span class="letter">٤</span><span class="text">٤٠ سنة</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>مجموع أعمار الأربعة = ٤ × ٢٨ = ١١٢ سنة.</li><li>المجموع الجديد = ٥ × ٣٠ = ١٥٠ سنة.</li><li>عمر الخامس = ١٥٠ − ١١٢ = ٣٨ سنة.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>المجموع الأول ١١٢</li><li>المجموع الجديد ١٥٠</li><li>عمر الخامس ٣٨</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>الاكتفاء بالفرق بين المتوسطين (٢) كأنه العمر</li><li>حساب ٥ × ٢٨ بدل ٥ × ٣٠</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="science-004">
+      <header class="card-head">
+        <span class="qid">science-004</span>
+        <span class="tag">علوم</span>
+        <span class="tag muted">astronomy</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">أي كوكب في المجموعة الشمسية هو الأكبر من حيث الحجم والكتلة؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">زحل</span></li><li class="option correct"><span class="letter">٢</span><span class="text">المشتري</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٣</span><span class="text">نبتون</span></li><li class="option"><span class="letter">٤</span><span class="text">الأرض</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>المشتري أكبر من الأرض بأكثر من ألف مرة في الحجم.</li><li>زحل يأتي بعده في الحجم، لكن كتلته أقل من كتلة المشتري.</li><li>إذن المشتري هو الأكبر حجمًا وكتلة.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>المشتري أكبر من الأرض</li><li>زحل أصغر من المشتري</li><li>المشتري هو الأكبر</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>اختيار زحل بسبب حلقاته الشهيرة</li><li>الخلط بين القرب والبعد والحجم</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="general-004">
+      <header class="card-head">
+        <span class="qid">general-004</span>
+        <span class="tag">ثقافة عامة</span>
+        <span class="tag muted">geography</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">في أي قارة تقع صحراء الربع الخالي؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">أفريقيا</span></li><li class="option"><span class="letter">٢</span><span class="text">أستراليا</span></li><li class="option correct"><span class="letter">٣</span><span class="text">آسيا</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٤</span><span class="text">أمريكا الجنوبية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>الربع الخالي صحراء رملية تقع في جنوب شبه الجزيرة العربية.</li><li>شبه الجزيرة العربية جزء من قارة آسيا.</li><li>إذن الصحراء في آسيا، وإن كانت قريبة من أفريقيا جغرافيًا.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>الربع الخالي في شبه الجزيرة العربية</li><li>شبه الجزيرة العربية في آسيا</li><li>الصحراء في آسيا</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>اختيار أفريقيا لقربها ولوجود الصحراء الكبرى فيها</li><li>الخلط بين الربع الخالي والصحراء الكبرى</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="logic-005">
+      <header class="card-head">
+        <span class="qid">logic-005</span>
+        <span class="tag">منطق</span>
+        <span class="tag muted">kinship</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">فاطمة هي أم زوجة أخي. ما صلة فاطمة بأخي؟</p>
+      <ol class="options"><li class="option correct"><span class="letter">١</span><span class="text">حماته، أي أم زوجته</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٢</span><span class="text">أمه</span></li><li class="option"><span class="letter">٣</span><span class="text">ابنته</span></li><li class="option"><span class="letter">٤</span><span class="text">زوجة أبيه</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>زوجة أخي هي المرأة التي تزوجها أخي.</li><li>فاطمة أم هذه المرأة، أي أم زوجة أخي.</li><li>أم الزوجة بالنسبة للزوج تُسمى حماة.</li><li>إذن فاطمة هي حماة أخي.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>تحديد زوجة الأخ</li><li>فاطمة أم الزوجة</li><li>أم الزوجة هي الحماة</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>قراءة «أم زوجة أخي» كأنها أم الأخ</li><li>الخلط بين الأم والحماة</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="math-005">
+      <header class="card-head">
+        <span class="qid">math-005</span>
+        <span class="tag">رياضيات</span>
+        <span class="tag muted">mixture</span>
+        <span class="tag diff hard">صعب</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">خزان فيه ٤٠ لترًا من محلول ملح تركيزه ١٠٪. كم لترًا من الماء النقي نضيف إليه ليصبح التركيز ٨٪؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">٨ لترات</span></li><li class="option"><span class="letter">٢</span><span class="text">١٢ لترًا</span></li><li class="option"><span class="letter">٣</span><span class="text">٥ لترات</span></li><li class="option correct"><span class="letter">٤</span><span class="text">١٠ لترات</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>كمية الملح ثابتة: ١٠٪ من ٤٠ = ٤ لترات.</li><li>التركيز المطلوب ٨٪ يعني ٤ ÷ (٤٠ + س) = ٠٫٠٨، إذن الحجم الكلي ٥٠ لترًا.</li><li>الماء المضاف = ٥٠ − ٤٠ = ١٠ لترات.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>كمية الملح ٤ لترات</li><li>الحجم الكلي الجديد ٥٠ لترًا</li><li>الماء المضاف ١٠ لترات</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>إضافة ٨ لترات لأن الفرق بين التركيزين ٢٪</li><li>حساب النسبة من الحجم الجديد مباشرة</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="science-005">
+      <header class="card-head">
+        <span class="qid">science-005</span>
+        <span class="tag">علوم</span>
+        <span class="tag muted">units</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">ما الوحدة الدولية لقياس القوة؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">الجول</span></li><li class="option"><span class="letter">٢</span><span class="text">الواط</span></li><li class="option correct"><span class="letter">٣</span><span class="text">النيوتن</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٤</span><span class="text">الباسكال</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>القوة تُقاس في النظام الدولي بالنيوتن، وهو كتلة كيلوجرام × تسارع متر لكل ثانية مربعة.</li><li>الجول وحدة طاقة، والواط وحدة قدرة، والباسكال وحدة ضغط.</li><li>إذن الوحدة الصحيحة للقوة هي النيوتن.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>النيوتن وحدة قوة</li><li>الجول طاقة والواط قدرة</li><li>الباسكال ضغط</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>الخلط بين القوة والطاقة</li><li>اختيار الواط لأن القدرة تُحسب من القوة</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="general-005">
+      <header class="card-head">
+        <span class="qid">general-005</span>
+        <span class="tag">ثقافة عامة</span>
+        <span class="tag muted">currency</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">ما العملة الرسمية في مصر؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">الريال</span></li><li class="option"><span class="letter">٢</span><span class="text">الدينار</span></li><li class="option"><span class="letter">٣</span><span class="text">الدرهم</span></li><li class="option correct"><span class="letter">٤</span><span class="text">الجنيه المصري</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>العملة الرسمية هي التي يصدرها البنك المركزي للدولة.</li><li>البنك المركزي المصري يصدر الجنيه المصري.</li><li>الريال والدينار والدرهم عملات دول أخرى في المنطقة.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>البنك المركزي المصري يصدر الجنيه</li><li>الجنيه المصري هو العملة الرسمية</li><li>الريال والدينار عملات دول أخرى</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>اختيار الريال أو الدينار لتشابه المنطقة</li><li>الخلط مع عملات الخليج</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="logic-006">
+      <header class="card-head">
+        <span class="qid">logic-006</span>
+        <span class="tag">منطق</span>
+        <span class="tag muted">quantifiers</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">في شركة، كل من يجيد العربية يجيد الفرنسية. وبعض من يجيد الفرنسية لا يجيد الإنجليزية. أي استنتاج يلزم بالضرورة عن من يجيد العربية في هذه الشركة؟</p>
+      <ol class="options"><li class="option correct"><span class="letter">١</span><span class="text">كل من يجيد العربية يجيد الفرنسية، ولا يلزم شيء عن معرفتهم بالإنجليزية.</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٢</span><span class="text">كل من يجيد العربية لا يجيد الإنجليزية.</span></li><li class="option"><span class="letter">٣</span><span class="text">بعض من يجيد العربية لا يجيد الإنجليزية.</span></li><li class="option"><span class="letter">٤</span><span class="text">كل من لا يجيد الإنجليزية لا يجيد العربية.</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>المعطى الأول يربط العربية بالفرنسية فقط: عربية ← فرنسية.</li><li>المعطى الثاني يتحدث عن مجموعة من متحدثي الفرنسية، وليس عن متحدثي العربية تحديدًا.</li><li>لا توجد في المعطيات أي علاقة بين العربية والإنجليزية.</li><li>لذلك كل استنتاج يربط العربية بالإنجليزية، نفيًا أو إثباتًا، غير لازم.</li><li>اللازم الوحيد هو أن من يجيد العربية يجيد الفرنسية.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>العربية تستلزم الفرنسية فقط</li><li>المعطى الثاني عن متحدثي الفرنسية لا عن متحدثي العربية</li><li>لا علاقة بين العربية والإنجليزية في المعطيات</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>نقل خاصية «بعض متحدثي الفرنسية» إلى متحدثي العربية</li><li>عكس القضية الكلية: من لا يجيد الإنجليزية لا يجيد العربية</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="math-006">
+      <header class="card-head">
+        <span class="qid">math-006</span>
+        <span class="tag">رياضيات</span>
+        <span class="tag muted">percentage_change</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">سعر قميص ٢٠٠ جنيهًا. ارتفع سعره بنسبة ١٥٪، ثم انخفض السعر الجديد بنسبة ١٠٪. ما السعر النهائي؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">٢١٠ جنيهًا</span></li><li class="option correct"><span class="letter">٢</span><span class="text">٢٠٧ جنيهًا</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٣</span><span class="text">٢٠٥ جنيهًا</span></li><li class="option"><span class="letter">٤</span><span class="text">٢١٥ جنيهًا</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>الارتفاع ١٥٪ من ٢٠٠ يساوي ٣٠، فيصبح السعر ٢٣٠ جنيهًا.</li><li>الانخفاض ١٠٪ يُحسب على السعر الجديد ٢٣٠ لا على السعر الأصلي، أي ٢٣ جنيهًا.</li><li>السعر النهائي ٢٣٠ − ٢٣ = ٢٠٧ جنيهًا.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>الارتفاع ٣٠ جنيهًا</li><li>السعر بعد الارتفاع ٢٣٠</li><li>الانخفاض على السعر الجديد</li><li>السعر النهائي ٢٠٧</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>جمع النسبتين (١٥٪ − ١٠٪ = ٥٪) والوصول إلى ٢١٠</li><li>حساب الانخفاض على السعر الأصلي لا على السعر الجديد</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="science-006">
+      <header class="card-head">
+        <span class="qid">science-006</span>
+        <span class="tag">علوم</span>
+        <span class="tag muted">density</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">قطعة معدن كتلتها ٢٤٠ غرامًا وحجمها ٣٠ سنتيمترًا مكعبًا. ما كثافتها؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">٠٫١٢ غ/سم³</span></li><li class="option"><span class="letter">٢</span><span class="text">٢٧٠ غ/سم³</span></li><li class="option"><span class="letter">٣</span><span class="text">٨٫٣ غ/سم³</span></li><li class="option correct"><span class="letter">٤</span><span class="text">٨ غ/سم³</span><span class="mark">الإجابة المرجعية</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>الكثافة = الكتلة ÷ الحجم = ٢٤٠ ÷ ٣٠.</li><li>الناتج ٨ غرامًا لكل سنتيمتر مكعب.</li><li>هذه القيمة أكبر من كثافة الماء (١ غ/سم³)، فالقطعة تغرق فيه.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>قسمة الكتلة على الحجم</li><li>النتيجة ٨ غ/سم³</li><li>مقارنتها بكثافة الماء</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>ضرب الكتلة في الحجم</li><li>قلب القسمة (الحجم ÷ الكتلة)</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="general-006">
+      <header class="card-head">
+        <span class="qid">general-006</span>
+        <span class="tag">ثقافة عامة</span>
+        <span class="tag muted">capitals</span>
+        <span class="tag diff easy">سهل</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">ما المدينة التي تُعد العاصمة السياسية للمملكة المغربية؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">الدار البيضاء</span></li><li class="option"><span class="letter">٢</span><span class="text">مراكش</span></li><li class="option correct"><span class="letter">٣</span><span class="text">الرباط</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٤</span><span class="text">فاس</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>الدار البيضاء أكبر مدن المغرب سكانًا، لكنها ليست العاصمة.</li><li>العاصمة السياسية هي الرباط، وفيها مقر الحكومة والبرلمان.</li><li>أما مراكش وفاس فمدينتان تاريخيتان كبيرتان.</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>تمييز العاصمة عن أكبر مدينة</li><li>الرباط هي العاصمة</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>اختيار الدار البيضاء لأنها الأكبر</li><li>الخلط بين المدن التاريخية والعاصمة</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+    <article class="card" data-id="logic-007">
+      <header class="card-head">
+        <span class="qid">logic-007</span>
+        <span class="tag">منطق</span>
+        <span class="tag muted">disjunction</span>
+        <span class="tag diff medium">متوسط</span>
+        <span class="state" data-role="state"></span>
+      </header>
+      <p class="question">أعلن المدير: «إما أن يُسلَّم التقرير اليوم، وإما أن يُؤجَّل الاجتماع، وليس الاثنان معًا». وفي المساء عُلم أن الاجتماع لم يُؤجَّل. ماذا يلزم؟</p>
+      <ol class="options"><li class="option"><span class="letter">١</span><span class="text">التقرير لم يُسلَّم اليوم.</span></li><li class="option"><span class="letter">٢</span><span class="text">لا يمكن استنتاج شيء عن التقرير.</span></li><li class="option correct"><span class="letter">٣</span><span class="text">التقرير سُلِّم اليوم.</span><span class="mark">الإجابة المرجعية</span></li><li class="option"><span class="letter">٤</span><span class="text">التقرير سُلِّم والاجتماع أُجّل معًا.</span></li></ol>
+      <details>
+        <summary>السلسلة المرجعية والخطوات والمصائد</summary>
+        <div class="detail">
+          <h4>السلسلة المرجعية</h4>
+          <ol class="chain"><li>القضية فصل حصري: (تقرير اليوم) أو (تأجيل الاجتماع)، مع استبعاد حدوث الاثنين.</li><li>المعطى الجديد: الاجتماع لم يُؤجَّل، أي أن حد التأجيل كاذب.</li><li>في الفصل الحصري، كذب أحد الحدين يوجب صدق الحد الآخر.</li><li>إذن التقرير سُلِّم اليوم.</li><li>الخيار الرابع يناقض شرط «ليس الاثنان معًا».</li></ol>
+          <h4>الخطوات المفتاحية</h4>
+          <ul><li>الفصل حصري لا شامل</li><li>نفي حد التأجيل</li><li>نفي أحد الحدين يوجب الحد الآخر</li></ul>
+          <h4>المصائد التي كُتب السؤال ليكشفها</h4>
+          <ul><li>قراءة «إما» فصلًا شاملًا يسمح بالاثنين</li><li>إهمال شرط الاستبعاد فيتساوى الخياران</li></ul>
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" data-status="reviewed" class="btn approve">اعتماد</button>
+        <button type="button" data-status="needs_edit" class="btn edit">يحتاج تعديلًا</button>
+        <button type="button" data-status="rejected" class="btn reject">رفض</button>
+        <input class="note" type="text" placeholder="ملاحظة (تلزم عند الرفض)" aria-label="ملاحظة على السؤال">
+      </div>
+    </article>
+  </div>
+
+  <section class="foot">
+    <h2>ما بعد المراجعة</h2>
+    <ol>
+      <li>اضغطي «نسخ القرارات» ثم ألصقي النص الذي يظهر في المحادثة، أو نزّلي الملف وأرسليه.</li>
+      <li>يُطبَّق الملف على قاعدة الأسئلة باسمك وتاريخ اليوم: كل سؤال اعتمدتِه يصبح <code>review.status = "reviewed"</code> مع اسمك.</li>
+      <li>ما تختارين له «يحتاج تعديلًا» يبقى مسودة مع ملاحظتك، ويُعاد إليك بعد التعديل. والرفض يُسجَّل مع سببه لأن معدل الرفض رقم يُنشر.</li>
+    </ol>
+    <p class="hint" style="font-size:14px;color:#47536b">لا يُغيَّر شيء قبل أن تُطبَّق قراراتك. وإذا أغلقتِ الصفحة، تبقى اختياراتك محفوظة على هذا الجهاز.</p>
+    <textarea class="out" id="out" readonly aria-label="القرارات بصيغة JSON"></textarea>
+    <p class="toast" id="toast" hidden>تم نسخ القرارات</p>
+  </section>
+</div>
+
+<script>
+const BATCH = 1;
+const ITEMS = [{"id": "logic-001", "domain": "logic"}, {"id": "math-001", "domain": "math"}, {"id": "science-001", "domain": "science"}, {"id": "general-001", "domain": "general_knowledge"}, {"id": "logic-002", "domain": "logic"}, {"id": "math-002", "domain": "math"}, {"id": "science-002", "domain": "science"}, {"id": "general-002", "domain": "general_knowledge"}, {"id": "logic-003", "domain": "logic"}, {"id": "math-003", "domain": "math"}, {"id": "science-003", "domain": "science"}, {"id": "general-003", "domain": "general_knowledge"}, {"id": "logic-004", "domain": "logic"}, {"id": "math-004", "domain": "math"}, {"id": "science-004", "domain": "science"}, {"id": "general-004", "domain": "general_knowledge"}, {"id": "logic-005", "domain": "logic"}, {"id": "math-005", "domain": "math"}, {"id": "science-005", "domain": "science"}, {"id": "general-005", "domain": "general_knowledge"}, {"id": "logic-006", "domain": "logic"}, {"id": "math-006", "domain": "math"}, {"id": "science-006", "domain": "science"}, {"id": "general-006", "domain": "general_knowledge"}, {"id": "logic-007", "domain": "logic"}];
+const STORE_KEY = "arb-review-batch-" + BATCH;
+const state = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+const labels = {reviewed: "معتمد", rejected: "مرفوض", needs_edit: "يحتاج تعديلًا"};
+
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function refresh() {
+  let done = 0, approved = 0, rejected = 0, edit = 0;
+  document.querySelectorAll(".card").forEach(card => {
+    const id = card.dataset.id;
+    const entry = state[id];
+    const stateEl = card.querySelector('[data-role="state"]');
+    if (entry) {
+      done++;
+      card.dataset.state = entry.status;
+      stateEl.textContent = labels[entry.status] || "";
+      stateEl.className = "state " + entry.status;
+      const noteEl = card.querySelector(".note");
+      if (document.activeElement !== noteEl) noteEl.value = entry.note || "";
+      if (entry.status === "reviewed") approved++;
+      if (entry.status === "rejected") rejected++;
+      if (entry.status === "needs_edit") edit++;
+    } else {
+      card.removeAttribute("data-state");
+      stateEl.textContent = "";
+      stateEl.className = "state";
+    }
+    card.querySelectorAll("[data-status]").forEach(btn => {
+      btn.setAttribute("aria-pressed", entry && entry.status === btn.dataset.status ? "true" : "false");
+    });
+  });
+  const ar = n => String(n).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+  document.getElementById("counter").innerHTML =
+    ar(done) + " من " + ar(ITEMS.length) + " <span>· معتمد " + ar(approved) + " · مرفوض " + ar(rejected) + " · للتعديل " + ar(edit) + "</span>";
+}
+
+document.querySelectorAll(".card").forEach(card => {
+  const id = card.dataset.id;
+  card.querySelectorAll("[data-status]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const status = btn.dataset.status;
+      const current = state[id];
+      if (current && current.status === status) {
+        delete state[id];
+      } else {
+        const note = card.querySelector(".note").value;
+        state[id] = {status, note};
+      }
+      save(); refresh();
+    });
+  });
+  const noteEl = card.querySelector(".note");
+  noteEl.addEventListener("input", () => {
+    if (!state[id]) return;
+    state[id].note = noteEl.value;
+    save();
+  });
+});
+
+function today() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+document.getElementById("export").addEventListener("click", async () => {
+  const decisions = ITEMS.filter(item => state[item.id]).map(item => ({
+    id: item.id,
+    status: state[item.id].status,
+    note: state[item.id].note || "",
+  }));
+  const payload = {
+    batch: BATCH,
+    reviewer: document.getElementById("reviewer").value.trim() || "Mino",
+    date: today(),
+    decisions,
+  };
+  const text = JSON.stringify(payload, null, 2);
+  const out = document.getElementById("out");
+  out.value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+    const toast = document.getElementById("toast");
+    toast.hidden = false;
+    setTimeout(() => { toast.hidden = true; }, 2500);
+  } catch (err) {
+    out.select();
+  }
+  const blob = new Blob([text], {type: "application/json"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "decisions-batch-" + String(BATCH).padStart(2, "0") + ".json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+});
+
+refresh();
+</script>
+</body>
+</html>

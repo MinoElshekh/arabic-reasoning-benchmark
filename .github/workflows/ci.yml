@@ -20,6 +20,9 @@ jobs:
       - name: Install
         run: pip install -r api/requirements.txt -r api/requirements-dev.txt
 
+      - name: Check the data files match the generator
+        run: python tools/generate_questions.py --check
+
       - name: Validate the question set against the schema
         run: python tools/validate_data.py
 
