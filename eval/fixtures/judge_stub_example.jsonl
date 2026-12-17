@@ -1,0 +1,10 @@
+{"id": "logic-001", "run": 0, "validity": 3, "coherence": 3, "sufficiency": 3, "final_matches": true, "chain_matches_answer": true, "errors": [], "justification": "سلسلة صحيحة تفرّق بين اللزوم المنطقي والواقع."}
+{"id": "logic-002", "run": 0, "validity": 3, "coherence": 3, "sufficiency": 3, "final_matches": true, "chain_matches_answer": true, "errors": [], "justification": "تطبيق سليم لقاعدة نفي التالي."}
+{"id": "logic-003", "run": 0, "validity": 3, "coherence": 3, "sufficiency": 3, "final_matches": true, "chain_matches_answer": true, "errors": [], "justification": "فحص الاحتمالين واستبعد غير المتسق."}
+{"id": "logic-004", "run": 0, "validity": 2, "coherence": 2, "sufficiency": 1, "final_matches": true, "chain_matches_answer": true, "errors": ["E2"], "justification": "النتيجة صحيحة لكن السلسلة لم تفحص الاحتمالات ولم تبرر النتيجة."}
+{"id": "logic-005", "run": 0, "validity": 3, "coherence": 3, "sufficiency": 3, "final_matches": true, "chain_matches_answer": true, "errors": [], "justification": "خطوتان صحيحتان ومترابطتان."}
+{"id": "logic-006", "run": 0, "validity": 3, "coherence": 3, "sufficiency": 3, "final_matches": true, "chain_matches_answer": true, "errors": [], "justification": "رفض التعميم غير اللازم."}
+{"id": "logic-007", "run": 0, "validity": 3, "coherence": 3, "sufficiency": 3, "final_matches": true, "chain_matches_answer": true, "errors": [], "justification": "معالجة صحيحة للفصل الحصري."}
+{"id": "logic-008", "run": 0, "validity": 3, "coherence": 3, "sufficiency": 3, "final_matches": true, "chain_matches_answer": true, "errors": [], "justification": "تسمية صحيحة لمغالطة إثبات التالي."}
+{"id": "logic-009", "run": 0, "validity": 1, "coherence": 2, "sufficiency": 1, "final_matches": false, "chain_matches_answer": true, "errors": ["E1", "E4"], "justification": "خطأ حسابي في طرح 3 من 5، وأهمل شرط التجاور المباشر."}
+{"id": "logic-010", "run": 0, "validity": 2, "coherence": 1, "sufficiency": 1, "final_matches": true, "chain_matches_answer": true, "errors": ["E7"], "justification": "أعلن النتيجة دون إظهار التناقض الذي يسقط افتراض صدق الأول."}

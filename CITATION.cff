@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+title: Arabic Reasoning Chain Benchmark
+message: If you use this benchmark, cite it as below.
+type: software
+authors:
+  - family-names: Elshekh
+    given-names: Mino
+license: MIT
+version: 0.2.0
+date-released: 2026-12-17
+url: https://github.com/MinoElshekh/arabic-reasoning-benchmark
+abstract: >-
+  A rubric-based Arabic benchmark that scores the reasoning chain of a language
+  model, not only its final answer. Items carry a reference chain, key steps and
+  the traps they are designed to catch; the harness reports answer accuracy,
+  chain score and the share of correct answers whose chain does not hold up.

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>البنش مارك العربي للاستدلال · Arabic Reasoning Chain Benchmark</title>
+<meta name="description" content="بنش مارك عربي مفتوح لقياس سلسلة الاستدلال في نماذج اللغة، بخدمة HTTP وحاوية واختبارات آلية.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f1b33'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23c9a227'%3E%D8%B9%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --navy: #0f1b33; --navy-2: #142442; --line: #22304d; --gold: #c9a227;
+    --ink: #e8e6df; --muted: #9aa4b2; --good: #3fbf87; --bad: #e0655a; --warn: #e0a95a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, system-ui, sans-serif; background: var(--navy); color: var(--ink); line-height: 1.8; }
+  a { color: var(--gold); }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 40px 20px 90px; }
+  header.top { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 26px; }
+  .badge { display: inline-block; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 2px 12px; font-size: .78rem; }
+  .badge.gold { border-color: var(--gold); color: var(--gold); }
+  h1 { font-size: 2rem; margin: 0 0 6px; line-height: 1.4; }
+  .lede { color: var(--muted); margin: 0 0 18px; max-width: 44rem; }
+  h2 { font-size: 1.15rem; color: var(--gold); margin: 44px 0 6px; }
+  h2 + .hint { margin-top: 0; }
+  .hint { color: var(--muted); font-size: .9rem; }
+  .card { background: var(--navy-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 14px 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  select, textarea, button, input[type=text] {
+    font: inherit; color: var(--ink); background: #0c1730; border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 12px;
+  }
+  select { max-width: 100%; }
+  textarea { width: 100%; min-height: 120px; resize: vertical; line-height: 1.7; }
+  button { cursor: pointer; border-color: var(--gold); color: var(--gold); background: transparent; }
+  button:hover { background: rgba(201,162,39,.12); }
+  button.primary { background: var(--gold); color: #1a1405; border-color: var(--gold); font-weight: 600; }
+  button.primary:hover { background: #d8b23a; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .chip { border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 14px; cursor: pointer; background: transparent; font-size: .9rem; }
+  .chip.on { border-color: var(--gold); color: var(--gold); background: rgba(201,162,39,.1); }
+  .q { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 12px 0; background: #101d38; }
+  .q .meta { color: var(--muted); font-size: .8rem; margin-bottom: 6px; }
+  .q p.qtext { margin: 0 0 10px; font-weight: 600; }
+  ol.opts { margin: 0; padding-inline-start: 22px; }
+  ol.opts li { padding: 2px 0; }
+  ol.opts li.correct { color: var(--good); font-weight: 600; }
+  details { margin-top: 10px; color: var(--muted); }
+  summary { cursor: pointer; color: var(--gold); }
+  details p { margin: 8px 0; }
+  details ul { margin: 6px 0; padding-inline-start: 20px; }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  code { background: #182742; padding: 1px 6px; border-radius: 6px; font-size: .88em; direction: ltr; display: inline-block; }
+  pre { background: #0a1428; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; direction: ltr; text-align: left; font-size: .85rem; margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  pre code { background: none; padding: 0; }
+  .verdict { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .pill { border-radius: 999px; padding: 3px 14px; font-weight: 700; font-size: .9rem; }
+  .pill.good { background: rgba(63,191,135,.15); color: var(--good); }
+  .pill.bad { background: rgba(224,101,90,.15); color: var(--bad); }
+  .pill.neutral { background: rgba(154,164,178,.15); color: var(--muted); }
+  .bar { height: 8px; background: #0a1428; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .bar > i { display: block; height: 100%; background: var(--gold); width: 0; transition: width .3s; }
+  .kv { display: grid; grid-template-columns: 9rem 1fr; gap: 6px 14px; font-size: .92rem; margin-top: 12px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  .note { color: var(--warn); font-size: .85rem; margin-top: 12px; }
+  .mode { font-size: .8rem; color: var(--muted); }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 60px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid2 > .card { min-width: 0; }
+  .kv dd { overflow-wrap: anywhere; }
+  pre { max-width: 100%; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } .kv { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="badge gold">v0.2 · ٢٥ سؤالًا نموذجيًا</span>
+    <span class="badge" id="live-badge">جارٍ فحص الخدمة…</span>
+    <a class="badge" href="https://github.com/MinoElshekh/arabic-reasoning-benchmark/actions/workflows/ci.yml">حالة الاختبارات على GitHub</a>
+  </header>
+
+  <h1>البنش مارك العربي للاستدلال</h1>
+  <p class="lede">
+    بنش مارك مفتوح يقيس <strong>سلسلة الاستدلال</strong> في نماذج اللغة العربية، لا الإجابة النهائية وحدها:
+    هل الخطوات صحيحة، ومترابطة، وكافية للوصول إلى النتيجة؟
+    هذه الصفحة تعمل أمامك الآن: تصفّح الأسئلة، وقيّم إجابة نموذج، أو شغّل الخدمة كاملة على جهازك.
+  </p>
+
+  <div class="row">
+    <button class="primary" onclick="document.getElementById('try').scrollIntoView({behavior:'smooth'})">جرّب التقييم الآن</button>
+    <button onclick="document.getElementById('run').scrollIntoView({behavior:'smooth'})">شغّله عندك في سطر واحد</button>
+    <a class="badge" href="docs/rubric.md">معايير التقييم</a>
+    <a class="badge" href="docs/methodology.md">المنهجية</a>
+    <a class="badge" href="data/schema/question.schema.json">مخطط السؤال</a>
+  </div>
+
+  <h2 id="try">١ · قيّم إجابة نموذج</h2>
+  <p class="hint">
+    الصق مخرجات أي نموذج لغة (السلسلة ثم الإجابة النهائية). التقييم هنا هو الجزء الحتمي:
+    استخراج الإجابة النهائية ومطابقتها، وتغطية الخطوات المفتاحية.
+    درجة السلسلة نفسها تحتاج مُقيِّمًا (judge) بمفتاح API، وهي غير محسوبة في هذه الصفحة.
+  </p>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <label for="qselect" class="hint" style="margin:0">السؤال</label>
+      <select id="qselect" style="flex:1;min-width:260px"></select>
+    </div>
+    <textarea id="output" placeholder="اكتب هنا سلسلة استدلال النموذج، ثم سطر أخير مثل: الإجابة النهائية: طوكيو"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="scorebtn">قيّم</button>
+      <button id="fillbtn" title="يملأ المربع بمثال">املأ مثالًا</button>
+      <span class="mode" id="mode-label"></span>
+    </div>
+    <div id="result" hidden style="margin-top:16px">
+      <div class="verdict">
+        <span class="pill" id="verdict-pill"></span>
+        <span class="hint" id="verdict-text" style="margin:0"></span>
+      </div>
+      <div class="bar"><i id="cov-bar"></i></div>
+      <dl class="kv">
+        <dt>الإجابة المستخرجة</dt><dd id="k-extracted"></dd>
+        <dt>الإجابة الصحيحة</dt><dd id="k-gold"></dd>
+        <dt>تغطية الخطوات المفتاحية</dt><dd id="k-cov"></dd>
+        <dt>درجة السلسلة</dt><dd id="k-chain"></dd>
+      </dl>
+      <div id="explain"></div>
+    </div>
+  </div>
+
+  <h2>٢ · الأسئلة</h2>
+  <p class="hint">٢٥ سؤالًا نموذجيًا في أربعة مجالات. كل الأسئلة مسودات (<code>review.status = draft</code>) تنتظر المراجعة البشرية، كما يقتضي تصميم البنش مارك.</p>
+  <div class="row" id="filters" style="margin:14px 0 4px">
+    <button class="chip on" data-domain="all">الكل</button>
+    <button class="chip" data-domain="logic">منطق</button>
+    <button class="chip" data-domain="math">رياضيات</button>
+    <button class="chip" data-domain="science">علوم</button>
+    <button class="chip" data-domain="general_knowledge">ثقافة عامة</button>
+    <select id="diff" style="margin-inline-start:auto">
+      <option value="all">كل المستويات</option>
+      <option value="easy">سهل</option>
+      <option value="medium">متوسط</option>
+      <option value="hard">صعب</option>
+    </select>
+  </div>
+  <div id="qlist"><p class="hint">جارٍ تحميل الأسئلة…</p></div>
+
+  <h2 id="run">٣ · شغّل الخدمة كاملة عندك</h2>
+  <p class="hint">
+    الخدمة حاوية واحدة: تخدم هذه الصفحة، ومجموعة الأسئلة، وواجهة HTTP للتقييم،
+    وتوثيق الواجهة التفاعلي على <code>/api/docs</code>.
+  </p>
+  <pre><code>docker build -t arabic-reasoning-benchmark .
+docker run -p 8000:8000 arabic-reasoning-benchmark
+# الصفحة:        http://localhost:8000/
+# توثيق الواجهة: http://localhost:8000/api/docs</code></pre>
+
+  <div class="grid2">
+    <div class="card">
+      <strong>تقييم إجابة واحدة</strong>
+      <pre><code>curl -s -X POST localhost:8000/v1/score \
+  -H 'content-type: application/json' \
+  -d '{"id":"logic-002",
+       "output":"نفي التالي يوجب نفي المقدم.\nالإجابة النهائية: لم يتأخر القطار عن موعده."}'</code></pre>
+    </div>
+    <div class="card">
+      <strong>تقييم دفعة كاملة</strong>
+      <pre><code>curl -s -X POST localhost:8000/v1/evaluate \
+  -H 'content-type: application/json' \
+  -d '{"predictions":[
+        {"id":"math-001","output":"الإجابة النهائية: ٣٩٦ جنيهًا","model":"demo"}]}'</code></pre>
+    </div>
+  </div>
+
+  <h2>٤ · ما يقيسه البنش مارك</h2>
+  <div class="card">
+    <dl class="kv">
+      <dt>صحة الخطوات</dt><dd>كل خطوة صحيحة منطقيًا في ذاتها (٠ إلى ٣).</dd>
+      <dt>الترابط</dt><dd>كل خطوة تتبع من التي قبلها، بلا قفزات (٠ إلى ٣).</dd>
+      <dt>الكفاية</dt><dd>الخطوات كافية للوصول إلى النتيجة، لا ناقصة (٠ إلى ٣).</dd>
+      <dt>الاتساق</dt><dd>هل السلسلة تنتهي فعلًا إلى الإجابة المعلنة؟</dd>
+      <dt>correct_but_broken</dt><dd>نسبة الإجابات الصحيحة التي سلسلتها غير كافية أو غير مترابطة. هذا هو الرقم الذي يميز البنش مارك: تقييم الإجابة وحدها يخفيه تمامًا.</dd>
+    </dl>
+    <p class="hint" style="margin-bottom:0">
+      التفاصيل الكاملة وتصنيف الأخطاء وبروتوكول المُقيِّم في <a href="docs/rubric.md">docs/rubric.md</a>،
+      وحالة كل مرحلة في <a href="docs/methodology.md">docs/methodology.md</a>.
+    </p>
+  </div>
+
+  <footer>
+    الكود بترخيص MIT، وبيانات الأسئلة CC BY 4.0 عند النشر.
+    الأسئلة الحالية مسودات لم تُراجع بشريًا بعد، والنتائج المنشورة في المستودع تجريبية لاختبار خط الأنابيب وليست مخرجات نماذج.
+    <br>
+    <a href="https://github.com/MinoElshekh/arabic-reasoning-benchmark">المستودع على GitHub</a>
+    · <a href="/api/docs" id="apidocs">توثيق الواجهة</a>
+  </footer>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   The page works in two modes.
+   Live mode: served by the container, talks to /v1/score on the same origin.
+   Static mode: served from GitHub Pages, runs the same deterministic rules
+   in the browser (a port of eval/normalize.py and the answer check in
+   eval/score.py). The chain score needs a judge and is never faked here.
+------------------------------------------------------------------ */
+const MARKERS = ["الإجابة النهائية","الاجابة النهائية","الجواب النهائي","الإجابة الصحيحة","الاجابة الصحيحة","الإجابة هي","الاجابة هي","الجواب هو","النتيجة النهائية","الإجابة","الجواب"];
+const LETTERS = { "ا":0,"أ":0,"a":0,"1":0,"ب":1,"b":1,"2":1,"ج":2,"c":2,"3":2,"د":3,"d":3,"4":3,"ه":4,"هـ":4,"e":4,"5":4,"و":5,"f":5,"6":5 };
+const DOMAIN_AR = { logic:"منطق", math:"رياضيات", science:"علوم", general_knowledge:"ثقافة عامة" };
+const DIFF_AR = { easy:"سهل", medium:"متوسط", hard:"صعب" };
+const FILE_BY_DOMAIN = { logic:"logic.jsonl", math:"math.jsonl", science:"science.jsonl", general_knowledge:"general_knowledge.jsonl" };
+
+function normalize(s) {
+  if (!s) return "";
+  let out = s.normalize("NFKC");
+  out = out.replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660));
+  out = out.replace(/\u0640/g, "");
+  out = out.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "");
+  out = out.replace(/[إأآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+  out = out.replace(/[^\p{L}\p{N}_\s]/gu, " ");
+  return out.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function answerSegment(output) {
+  const norm = normalize(output);
+  let best = "";
+  for (const marker of MARKERS) {
+    const m = norm.match(new RegExp(normalize(marker).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*:?\\s*(.{0,160})", "g"));
+    if (m) best = m[m.length - 1].replace(new RegExp("^" + normalize(marker).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*:?\\s*"), "");
+  }
+  if (best) return best.trim();
+  const lines = output.split(/\r?\n/).filter(l => l.trim());
+  return lines.length ? normalize(lines[lines.length - 1]) : "";
+}
+
+function matchOption(segment, options) {
+  const seg = normalize(segment);
+  if (!seg) return null;
+  const scored = [];
+  options.forEach((opt, i) => {
+    const o = normalize(opt);
+    if (!o) return;
+    if (o.length <= 2) {
+      if (seg === o || seg.startsWith(o + " ") || new RegExp("(^|\\s)" + o.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\\s|$)").test(seg)) scored.push([o.length, i]);
+    } else if (seg.includes(o) || o.includes(seg)) {
+      scored.push([o.length, i]);
+    }
+  });
+  if (scored.length) {
+    scored.sort((a, b) => b[0] - a[0]);
+    if (scored.length === 1 || scored[0][0] > scored[1][0]) return scored[0][1];
+  }
+  const head = seg.split(" ")[0] || "";
+  if (head.length <= 2 && head in LETTERS) {
+    const idx = LETTERS[head];
+    if (idx < options.length) return idx;
+  }
+  return null;
+}
+
+function splitChain(output) {
+  let cut = output.length;
+  for (const marker of MARKERS) {
+    const idx = output.indexOf(marker);
+    if (idx >= 0 && idx < cut) cut = idx;
+  }
+  return output.slice(0, cut).trim();
+}
+
+function stepCoverage(chainText, keySteps, minRatio = 0.6) {
+  if (!keySteps || !keySteps.length) return 0;
+  const chainTokens = new Set(normalize(chainText).split(" "));
+  let hits = 0;
+  for (const step of keySteps) {
+    const tokens = normalize(step).split(" ").filter(t => t.length > 2);
+    if (!tokens.length) continue;
+    const present = tokens.filter(t => chainTokens.has(t)).length;
+    if (present / tokens.length >= minRatio) hits += 1;
+  }
+  return hits / keySteps.length;
+}
+
+const state = { questions: [], byId: {}, live: false, domain: "all", difficulty: "all" };
+
+async function detectMode() {
+  const badge = document.getElementById("live-badge");
+  const modeLabel = document.getElementById("mode-label");
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2000);
+    const res = await fetch("health", { signal: controller.signal });
+    clearTimeout(timer);
+    const body = await res.json();
+    if (res.ok && body.status === "ok") {
+      state.live = true;
+      badge.textContent = "الخدمة الحيّة متصلة · " + body.questions + " سؤالًا";
+      badge.classList.add("gold");
+      modeLabel.textContent = "التقييم يجري على الخدمة الحيّة (/v1/score).";
+      return;
+    }
+  } catch (err) { /* static mode */ }
+  badge.textContent = "نسخة ثابتة · التقييم يعمل داخل المتصفح";
+  modeLabel.textContent = "التقييم يعمل في المتصفح بنفس القواعد الحتمية الموجودة في eval/normalize.py.";
+}
+
+async function loadQuestions() {
+  if (state.live) {
+    const res = await fetch("v1/questions?include_gold=true&limit=500");
+    const body = await res.json();
+    state.questions = body.questions;
+  } else {
+    const chunks = await Promise.all(
+      Object.values(FILE_BY_DOMAIN).map(f =>
+        fetch("data/questions/" + f).then(r => (r.ok ? r.text() : "")).catch(() => "")
+      )
+    );
+    const rows = [];
+    for (const text of chunks) {
+      for (const line of text.split(/\r?\n/)) {
+        if (line.trim()) { try { rows.push(JSON.parse(line)); } catch (e) { /* skip */ } }
+      }
+    }
+    state.questions = rows;
+  }
+  state.byId = {};
+  state.questions.forEach(q => { state.byId[q.id] = q; });
+}
+
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  Object.assign(node, props);
+  for (const child of children) node.append(child);
+  return node;
+}
+
+function renderSelect() {
+  const select = document.getElementById("qselect");
+  select.innerHTML = "";
+  for (const [domain, label] of Object.entries(DOMAIN_AR)) {
+    const rows = state.questions.filter(q => q.domain === domain);
+    if (!rows.length) continue;
+    const group = el("optgroup", { label });
+    for (const q of rows) {
+      group.append(el("option", { value: q.id, textContent: q.id + " · " + (DIFF_AR[q.difficulty] || q.difficulty) + " · " + q.subdomain }));
+    }
+    select.append(group);
+  }
+  select.value = "logic-002" in state.byId ? "logic-002" : (state.questions[0] && state.questions[0].id);
+}
+
+function renderQuestions() {
+  const list = document.getElementById("qlist");
+  list.innerHTML = "";
+  const rows = state.questions.filter(q =>
+    (state.domain === "all" || q.domain === state.domain) &&
+    (state.difficulty === "all" || q.difficulty === state.difficulty)
+  );
+  if (!rows.length) { list.append(el("p", { className: "hint", textContent: "لا أسئلة في هذا التصنيف." })); return; }
+
+  for (const q of rows) {
+    const card = el("div", { className: "q" });
+    card.append(el("div", { className: "meta", textContent: (DOMAIN_AR[q.domain] || q.domain) + " · " + q.subdomain + " · " + (DIFF_AR[q.difficulty] || q.difficulty) + " · " + q.id }));
+    card.append(el("p", { className: "qtext", textContent: q.question_ar }));
+    const ol = el("ol", { className: "opts" });
+    q.options_ar.forEach((opt, i) => {
+      const li = el("li", { textContent: opt });
+      if (i === q.answer_index) li.className = "correct";
+      ol.append(li);
+    });
+    card.append(ol);
+
+    const details = el("details");
+    details.append(el("summary", { textContent: "السلسلة المرجعية والمصائد" }));
+    const chain = el("ul");
+    (q.reference_chain_ar || []).forEach(step => chain.append(el("li", { textContent: step })));
+    details.append(el("p", { textContent: "الخطوات المرجعية:" }));
+    details.append(chain);
+    if ((q.key_steps_ar || []).length) {
+      details.append(el("p", { textContent: "الخطوات المفتاحية: " + q.key_steps_ar.join(" · ") }));
+    }
+    if ((q.common_traps_ar || []).length) {
+      const traps = el("ul");
+      q.common_traps_ar.forEach(t => traps.append(el("li", { textContent: t })));
+      details.append(el("p", { textContent: "مصائد السؤال:" }));
+      details.append(traps);
+    }
+    card.append(details);
+    list.append(card);
+  }
+}
+
+function fillExample() {
+  const q = state.byId[document.getElementById("qselect").value];
+  if (!q) return;
+  const gold = q.options_ar[q.answer_index];
+  const steps = (q.reference_chain_ar || []).slice(0, 2).join("\n");
+  document.getElementById("output").value = steps + "\nالإجابة النهائية: " + gold;
+}
+
+function showResult(data, q) {
+  const box = document.getElementById("result");
+  box.hidden = false;
+  const pill = document.getElementById("verdict-pill");
+  const text = document.getElementById("verdict-text");
+
+  if (data.predicted_index === null || data.predicted_index === undefined) {
+    pill.className = "pill neutral";
+    pill.textContent = "لم تُستخرج إجابة";
+    text.textContent = "لم يُعثر على إجابة نهائية في النص. اكتب سطرًا مثل: الإجابة النهائية: ...";
+  } else if (data.answer_correct) {
+    pill.className = "pill good";
+    pill.textContent = "إجابة صحيحة";
+    text.textContent = "الإجابة النهائية تطابق الخيار الصحيح.";
+  } else {
+    pill.className = "pill bad";
+    pill.textContent = "إجابة خاطئة";
+    text.textContent = "الإجابة النهائية لا تطابق الخيار الصحيح.";
+  }
+
+  document.getElementById("k-extracted").textContent = data.predicted_text || "لا شيء";
+  document.getElementById("k-gold").textContent = data.gold_text || (q.options_ar[q.answer_index]);
+  const cov = Math.round((data.step_coverage || 0) * 100);
+  document.getElementById("k-cov").textContent = cov + "٪ من الخطوات المفتاحية";
+  document.getElementById("cov-bar").style.width = cov + "%";
+  document.getElementById("k-chain").textContent = "غير محسوبة (تحتاج مُقيِّمًا)";
+
+  const explain = document.getElementById("explain");
+  explain.innerHTML = "";
+  const details = el("details");
+  details.append(el("summary", { textContent: "السلسلة المرجعية لهذا السؤال" }));
+  const ul = el("ul");
+  (q.reference_chain_ar || []).forEach(step => ul.append(el("li", { textContent: step })));
+  details.append(ul);
+  explain.append(details);
+  explain.append(el("p", {
+    className: "note",
+    textContent: "درجة السلسلة وصحة الخطوات والترابط والكفاية تُحسب بمُقيِّم (judge) في eval/run_eval.py --judge api، وليست جزءًا من هذه الصفحة."
+  }));
+}
+
+async function score() {
+  const q = state.byId[document.getElementById("qselect").value];
+  const output = document.getElementById("output").value;
+  if (!q) return;
+  const btn = document.getElementById("scorebtn");
+  btn.disabled = true;
+  try {
+    if (state.live) {
+      const res = await fetch("v1/score", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: q.id, output, model: "visitor" })
+      });
+      if (res.ok) { showResult(await res.json(), q); return; }
+    }
+    const segment = answerSegment(output);
+    const predicted = matchOption(segment, q.options_ar);
+    showResult({
+      predicted_index: predicted,
+      predicted_text: predicted === null ? null : q.options_ar[predicted],
+      gold_text: q.options_ar[q.answer_index],
+      answer_correct: predicted === q.answer_index,
+      step_coverage: stepCoverage(splitChain(output), q.key_steps_ar || [])
+    }, q);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function wireFilters() {
+  document.querySelectorAll("#filters .chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll("#filters .chip").forEach(c => c.classList.remove("on"));
+      chip.classList.add("on");
+      state.domain = chip.dataset.domain;
+      renderQuestions();
+    });
+  });
+  document.getElementById("diff").addEventListener("change", e => {
+    state.difficulty = e.target.value;
+    renderQuestions();
+  });
+}
+
+(async function main() {
+  wireFilters();
+  document.getElementById("scorebtn").addEventListener("click", score);
+  document.getElementById("fillbtn").addEventListener("click", fillExample);
+  await detectMode();
+  try {
+    await loadQuestions();
+  } catch (err) {
+    document.getElementById("qlist").innerHTML = '<p class="hint">تعذّر تحميل الأسئلة. شغّل الخدمة محليًا بالأمر أدناه.</p>';
+    return;
+  }
+  renderSelect();
+  renderQuestions();
+})();
+</script>
+</body>
+</html>

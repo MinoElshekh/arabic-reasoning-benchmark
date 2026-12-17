@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+results/scored*.jsonl
+results/raw/*.real.jsonl
+.DS_Store
