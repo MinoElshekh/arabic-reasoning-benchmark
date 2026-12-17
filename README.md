@@ -1,4 +1,61 @@
-# البنش مارك العربي للاستدلال — Arabic Reasoning Chain Benchmark
+<p align="center">
+  <img src="assets/demo.gif" alt="الصفحة العامة: تصفّح الأسئلة، اكتب سلسلة استدلال، واحصل على التقييم" width="880">
+</p>
+
+# البنش مارك العربي للاستدلال · Arabic Reasoning Chain Benchmark
+
+[![CI](https://github.com/MinoElshekh/arabic-reasoning-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/MinoElshekh/arabic-reasoning-benchmark/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/demo-live-c9a227)](https://minoelshekh.github.io/arabic-reasoning-benchmark/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0f1b33)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-0f1b33)](api/requirements.txt)
+
+**بنش مارك عربي يقيس سلسلة الاستدلال، لا الإجابة النهائية وحدها:** هل الخطوات صحيحة، ومترابطة، وكافية للوصول إلى النتيجة؟
+**لماذا يهم:** إجابة صحيحة بسلسلة مكسورة تعني أن النموذج وصل بالحظ لا بالتفكير، وهذا بالضبط ما تخفيه المعايير التي تصحّح الإجابة فقط. هنا يُنشر الرقم صريحًا: `correct_but_broken`.
+**كيف:** كل سؤال يحمل سلسلة مرجعية وخطوات مفتاحية ومصائد شائعة، ويُقيَّم بحكمين آليين مستقلين بلا معرفة بهوية النموذج، مع نشر اتفاق الحكّام (Cohen's kappa) وعينة مراجعة يدوية.
+
+**جرّبه في دقيقة:** [الصفحة العامة](https://minoelshekh.github.io/arabic-reasoning-benchmark/) · أو شغّل الخدمة كاملة عندك:
+
+```bash
+docker build -t arabic-reasoning-benchmark .
+docker run -p 8000:8000 arabic-reasoning-benchmark
+# http://localhost:8000/  ·  توثيق الواجهة: http://localhost:8000/api/docs
+```
+
+## الفهرس
+
+| القسم | ما فيه |
+|---|---|
+| [ما هذا البنش مارك](#ما-هذا-البنش-مارك) | الفكرة، والفرق عن معايير الإجابة فقط |
+| [كيف يعمل](#كيف-يعمل) | السؤال، التقييم ثلاثي الأبعاد، والحكمان |
+| [المحتوى الحالي](#حالة-المحتوى-في-هذه-النسخة) | ٢٥ سؤالًا في أربعة مجالات، كلها مسودات |
+| [الخدمة والواجهة](#خدمة-http) | HTTP API، الحاوية، والأوامر |
+| [التشغيل والاختبارات](#تشغيل-سريع) | الأوامر المحلية وما تفحصه |
+| [هيكل المستودع](#ما-في-المستودع) | الملفات ودور كل ملف |
+| [English summary](#english-summary) | الملخص بالإنجليزية |
+
+## ما هذا البنش مارك
+
+معظم معايير تقييم الاستدلال مبنية بالإنجليزية، والقليل الموجود بالعربية يصحّح الإجابة النهائية فقط. النتيجة أن السؤال المهم يبقى بلا جواب: هل تفكر النماذج بالعربية بنفس جودة تفكيرها بالإنجليزية، وأين تنكسر السلسلة تحديدًا؟
+
+هذا المستودع يعطي ثلاثة أشياء معًا: **بيانات** (أسئلة بسلسلة مرجعية ومصائد)، و**أداة تقييم** (خط أنابيب يعمل بلا مفتاح API على بيانات محفوظة)، و**خدمة** يمكن تشغيلها واختبارها من أي مكان.
+
+## كيف يعمل
+
+1. **السؤال** يُكتب كمسودة وفق مخطط صارم (`data/schema/question.schema.json`): السؤال، الخيارات، الإجابة، السلسلة المرجعية، الخطوات المفتاحية، والمصائد التي كُتب السؤال ليكشفها.
+2. **التقييم الحتمي** يستخرج الإجابة النهائية من مخرجات النموذج ويطابقها، ويقيس تغطية الخطوات المفتاحية. هذا الجزء لا يعتمد على أي نموذج، ويعمل في الواجهة الحيّة.
+3. **التقييم بالمعايير** يمرّ على سلسلة الاستدلال في ثلاث نقاط (صحة الخطوات، الترابط، الكفاية)، كل منها من ٠ إلى ٣، عبر حكمين آليين مستقلين. لا تُنشر درجة سلسلة بلا اتفاق الحكّام.
+
+الرقم الذي يميز البنش مارك هو `correct_but_broken`: نسبة الإجابات الصحيحة التي سلسلتها لا تصمد. تقييم الإجابة وحدها يجعل هذه الفئة غير مرئية.
+
+## English summary
+
+An Arabic benchmark for **reasoning chains**, not just final answers: every item carries a reference chain, the key steps a correct chain must contain, and the traps the item was written to catch. Scoring is three rubric dimensions (step validity, coherence, sufficiency, 0-3 each) from two independent judges that never see the model's identity, plus two deterministic checks (final-answer match, chain/answer consistency). The headline number is `correct_but_broken`, the share of right answers whose reasoning does not hold up.
+
+The repository ships the question set, the evaluation harness, an HTTP service that scores model output (FastAPI, one Docker container, interactive docs at `/api/docs`), a public demo page, and CI that validates the data, runs the tests, runs the harness with an offline stub judge, and builds and runs the image on every push. 25 sample items across logic, maths, science and general knowledge are drafts pending human review; no model results are published yet.
+
+---
+
+## النص الأصلي للمشروع
 
 بنش مارك مفتوح المصدر لقياس **سلسلة الاستدلال** في نماذج اللغة العربية، لا الإجابة النهائية فقط: هل الخطوات صحيحة، ومترابطة، وكافية للوصول إلى النتيجة؟
 
